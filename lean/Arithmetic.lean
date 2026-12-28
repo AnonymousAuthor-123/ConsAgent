@@ -9,7 +9,7 @@ namespace ConsAgent
 open RuntimeComparator
 variable {p : ℕ}
 
-/-- Most significant limb first. Signs are allowed. The range is an integer range. -/
+
 structure Limb where
   a : ℤ
   b : ℤ
@@ -100,8 +100,7 @@ theorem pack_inj {xs ys : List Bool} (len : xs.length = ys.length)
   rw [← len] at b
   exact bit_inj len (bounded_cast_injective p _ _ (by omega) (by omega) same)
 
-/-- Actual comparator guard. The replayed Boolean truth tables give total,
-    the accumulator pack supplies low/high and the zero bit at position 127. -/
+
 structure Guard (p n : ℕ) where
   tiles : List (ℤ × ℤ)
   table : ℕ
@@ -148,8 +147,7 @@ theorem canonical_inj {xs ys : List Bool} (len : xs.length = ys.length)
     (same : (bits xs : ZMod p) = bits ys) : xs = ys :=
   bit_inj len (bounded_cast_injective p _ _ (canonical_bound a) (canonical_bound b) same)
 
-/-- A sign change forces both bounded representatives to be zero.
-    t may be any shared polynomial, including zero. -/
+
 def signed (s : Bool) (t : ZMod p) := if s then -t else t
 theorem magnitude {m n B : ℕ} {s r : Bool} {t : ZMod p}
     (a : m ≤ B) (b : n ≤ B) (small : 2*B < p)

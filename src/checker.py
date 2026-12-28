@@ -1,4 +1,3 @@
-"""Complete original-R1CS counterexample checking; model explanations are not input."""
 import hashlib,json,uuid
 from pathlib import Path
 from canonical_r1cs import check_pair,read,P
@@ -15,7 +14,7 @@ def verify(raw,pair,expected_hash,out):
         if not isinstance(pair,list) or len(pair)!=2:raise ValueError('exactly two complete assignments required')
         primary,ws=check_pair(raw,*pair)
         boundary,rows=read_r1cs(raw);nw,no,npub,npriv=boundary
-        # Independent parser and arithmetic traversal; no reuse of canonical rows.
+
         for w in ws:
             if len(w)!=nw or w[0]!=1:raise ValueError('independent witness boundary mismatch')
             for index,row in enumerate(rows):

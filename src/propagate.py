@@ -1,4 +1,3 @@
-"""Positive two-execution propagation over normalized R1CS rows."""
 from collections import Counter, defaultdict, deque
 
 
@@ -205,8 +204,8 @@ class Rules:
             for i,(mag,sign,deps,_,_) in enumerate(self.signed):
                 if i in joined or sign in known or not deps<=known:
                     continue
-                # If the sign differs across executions, their shared signed
-                # value and equal magnitudes force magnitude zero in odd characteristic.
+
+
                 left=set(known)|{sign}
                 right=set(known)|{mag}
                 lv=dict(vals)
@@ -214,8 +213,8 @@ class Rules:
                 lt,rt=[],[]
                 self.close(left,lv,lt,[sign])
                 self.close(right,rv,rt,[mag])
-                # A selector held constant often leaves cancelling linear
-                # intermediates across adjacent rows of the compiled circuit.
+
+
                 from algebra import multirow
                 specialized=[substitute(q,rv,self.p) for q in self.polys]
                 for target, terms in sorted(multirow(specialized,right).items()):

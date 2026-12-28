@@ -3,8 +3,7 @@ set_option autoImplicit false
 namespace ConsAgent
 variable {p : ℕ} [Fact p.Prime]
 
-/-- Parsed canonical integer arrays. Well-formed wire indices and the original
-    circuit identity belong to the parser/binding contract. -/
+
 def decode (p : ℕ) (a : List ℕ) : Env p := fun i => (a[i]?.getD 0 : ℕ)
 def rowOK (x : Env p) (r : Row p) : Bool :=
   decide (lc x r.a * lc x r.b = lc x r.c)
@@ -38,7 +37,7 @@ inductive Full where
   | sat | unsat | other
   deriving DecidableEq, Repr
 
-/-- Mirrors portfolio.py. Even a full-query result is only a conflict signal. -/
+
 def verdict (positive negative : Bool) (full : Full) : Verdict :=
   if (positive && negative) || (positive && full == .sat) || (negative && full == .unsat)
   then .conflict
@@ -50,8 +49,7 @@ structure Report where
   full : Full
 def Report.outcome (r : Report) := verdict r.positive r.negative r.full
 
-/-- Contract of admission, stated in terms of evidence rather than verdict truth.
-    The two flags are bound to the same immutable parsed circuit. -/
+
 structure Admitted {C : Circuit p} (T : Tools C) (r : Report) : Prop where
   proof : r.positive = true → ∃ K, Trace T (root p) K ∧ ∀ w ∈ C.outputs, K w
   witness : r.negative = true → ∃ a b, checkPair C a b = true
@@ -73,8 +71,7 @@ theorem consagent_sound {C : Circuit p} {T : Tools C} {r : Report} (h : Admitted
     obtain ⟨_,_,ok⟩ := h.witness ((flags r).2 n)
     exact ⟨pair_sound ok,(opposite C).mp (pair_sound ok)⟩
 
-/-- History includes any randomness, tool feedback, schedule and model output.
-    Only the admission process has a contract. No assumption on the policy. -/
+
 theorem policy_sound {C : Circuit p} {T : Tools C} {History Proposal : Type}
     (admitReport : Proposal → Report) (checked : ∀ a, Admitted T (admitReport a))
     (policy : History → Proposal) (hist : History) :

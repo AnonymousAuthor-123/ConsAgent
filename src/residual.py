@@ -1,4 +1,3 @@
-"""Small, source-bound equation views. These views never update the proof kernel."""
 from collections import defaultdict, deque
 from functools import lru_cache
 from math import gcd
@@ -160,7 +159,7 @@ class EquationView:
         return {m:c*scale%self.p for m,c in q.items() if m!=(w,)}
 
     def bit_accumulator(self, first, shared):
-        """Recognize a Boolean square seed followed by exact weighted additions."""
+
         if first not in self.bits:
             return None
         for acc, seed_row in self.products.get((first, first), ()):
@@ -215,8 +214,8 @@ class EquationView:
             ws=self.support[i]
             return (not bool(ws & shared), self.bits.get(w)==i,len(ws-shared),len(ws),i)
 
-        # Resolve short exact expressions for shared boundary wires only.
-        # Every substitution uses an invertible scalar coefficient.
+
+
         def expand(w,ancestors=frozenset()):
             leaf={(w,):1},set()
             if w in self.inputs or w in ancestors or len(ancestors)>=5:
@@ -285,7 +284,7 @@ class EquationView:
         for w in others[:4]:
             candidates=[i for i in self.incident[w] if i not in ids and i not in related]
             if candidates:
-                # Prefer a packed range or a relation to a shared wire.
+
                 related.append(min(candidates,key=lambda i:(i not in self.packs,score(i,w))))
             if len(related)>=2:
                 break
@@ -303,8 +302,8 @@ class EquationView:
             packed["rows"] = intervals(refs)
             equations = [describe(self.bits[focus],focus), packed]
         elif not shared_used and ids:
-            # Walk through open wires only. A path establishes incidence, not
-            # a proof that every intermediate on that path must be unique.
+
+
             queue=deque([focus])
             previous={focus:None}
             visited_rows=set()

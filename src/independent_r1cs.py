@@ -1,4 +1,3 @@
-"""Read version-1 R1CS over the Circom BN254 scalar field."""
 import struct
 from pathlib import Path
 

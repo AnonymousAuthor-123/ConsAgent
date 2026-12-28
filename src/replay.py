@@ -1,4 +1,3 @@
-"""Replay row certificates from a second binary parser, without the search implementation."""
 import hashlib
 import json
 import math

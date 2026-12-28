@@ -1,4 +1,3 @@
-"""Find positive output-determinacy certificates; no assignments or model extraction."""
 import hashlib
 import json
 import math
@@ -80,8 +79,8 @@ def power_chains(table):
 
 
 def multirow(polys,known):
-    # A bounded sparse row-space search. Dropping a dense combination loses
-    # opportunities but never introduces an equation. Coefficients cite raw rows.
+
+
     basis = {}
     answers = {}
     ops = 0

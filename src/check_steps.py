@@ -1,4 +1,3 @@
-"""Replay positive equality steps using raw rows from the independent binary reader."""
 from collections import Counter
 from functools import lru_cache
 
@@ -43,7 +42,7 @@ def verify_steps(binary_rows, wires, base, known_wires, proof, p):
         assert len(digit_set)==len(digits)>=2 and out not in digit_set and rows
         for w in digits:
             bit(w)
-        # Eliminate the accumulator from the end back toward its Boolean digits.
+
         form={(out,):1}
         for row in reversed(rows):
             candidates=[m for m in form if len(m)==1 and m[0] not in digit_set]

@@ -3,8 +3,7 @@ set_option autoImplicit false
 namespace ConsAgent.Examples
 variable {p : ℕ} [Fact p.Prime]
 
-/-- k0018, in the original wire order. The symbolic prime generalizes the
-    scalar field. The raw coefficient p-1 is represented by -1. -/
+
 def firstRow (p : ℕ) : Row p := ⟨[(2,1)],[(3,1)],[(0,1),(1,-1)]⟩
 def secondRow (p : ℕ) : Row p := ⟨[(2,1)],[(1,1)],[]⟩
 def isZeroCircuit (p : ℕ) : Circuit p := ⟨4,[firstRow p,secondRow p],[2],[1]⟩
@@ -29,13 +28,13 @@ theorem k0018_unique : Unique (isZeroCircuit p) := by
   have e : w=1 := by simpa [C,isZeroCircuit] using hw
   exact Or.inl e
 
--- A missing second row permits a genuine pair at input 1.
+
 local instance : Fact (Nat.Prime 13) := ⟨by decide⟩
 def broken : Circuit 13 := ⟨4,[firstRow 13],[2],[1]⟩
 theorem missing_row_nonunique : Nonunique broken ∧ ¬ Unique broken :=
   accept_nonunique (a:=[1,1,1,0]) (b:=[1,0,1,1]) (by decide)
 
-/-- Input value zero is allowed. Empty input lists also have ordinary semantics. -/
+
 def free : Circuit 13 := ⟨3,[],[2],[1]⟩
 def noInputs : Circuit 13 := ⟨2,[],[],[1]⟩
 theorem zero_input_value : Nonunique free ∧ ¬ Unique free :=
@@ -43,26 +42,26 @@ theorem zero_input_value : Nonunique free ∧ ¬ Unique free :=
 theorem empty_inputs : Nonunique noInputs ∧ ¬ Unique noInputs :=
   accept_nonunique (a:=[1,0]) (b:=[1,1]) (by decide)
 
--- A candidate satisfying the slice fails on the original second row.
+
 example : checkPair (isZeroCircuit 13) [1,1,1,0] [1,0,1,1] = false := by decide
-example : checkPair free [1,0,0] [1,1,1] = false := by decide -- different inputs
-example : checkPair free [1,0,0] [1,0,0] = false := by decide -- same output
-example : checkPair free [1,0,0] [0,1,0] = false := by decide -- wire zero
-example : checkPair free [1,0,0] [1,1] = false := by decide -- truncated
-example : checkPair free [1,0,0] [1,14,0] = false := by decide -- noncanonical
+example : checkPair free [1,0,0] [1,1,1] = false := by decide
+example : checkPair free [1,0,0] [1,0,0] = false := by decide
+example : checkPair free [1,0,0] [0,1,0] = false := by decide
+example : checkPair free [1,0,0] [1,1] = false := by decide
+example : checkPair free [1,0,0] [1,14,0] = false := by decide
 example : verdict true true .other = .conflict := by decide
 example : verdict true false .sat = .conflict := by decide
 example : verdict false true .unsat = .conflict := by decide
 example : verdict false false .sat = .unknown := by decide
 example : verdict false false .unsat = .unknown := by decide
--- Removing the range premise permits opposite signs with different magnitudes.
+
 example : (6 : ZMod 13) = signed false 6 ∧ (7 : ZMod 13) = signed true 6 ∧
     (6 : ℕ) ≠ 7 := by decide
--- Removing no-wrap allows two different four-bit encodings.
+
 example : (1 : ZMod 13) = (14 : ℕ) ∧ (1 : ℕ) ≠ 14 := by decide
--- Removing coprimality, the fifth power need not be injective.
+
 example : (3 : ZMod 11)^5 = 1^5 ∧ (3 : ZMod 11) ≠ 1 := by decide
--- A false shared boundary makes the slice contradictory for a free output.
+
 theorem bogus_boundary : NoModel (p:=13) [] (fun w => w=1) 1 := by
   rintro ⟨x,y,_,_,_,h,ne⟩
   exact ne (h 1 rfl)

@@ -1,4 +1,3 @@
-"""Compose checked Boolean packing bounds with row-space and radix uniqueness."""
 import json
 from collections import defaultdict
 from algebra import P, aliases, polynomial, resid, multirow
@@ -29,8 +28,8 @@ def ranges(polys):
 def injective(q,bounds):
     if not 2<=len(q)<=255 or any(len(m)!=1 or m[0] not in bounds for m in q):
         return None
-    # Both signs are permitted. Each higher digit must dominate every possible
-    # lower-digit difference, and the largest total difference must not wrap.
+
+
     for start in sorted(q,key=lambda m:min(q[m],P-q[m]))[:4]:
         factor=pow(q[start],-1,P)
         weighted=[]

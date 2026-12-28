@@ -1,4 +1,3 @@
-"""Strict version-1 BN254 R1CS reader and complete witness checker."""
 import struct
 from pathlib import Path
 P=21888242871839275222246405745257275088548364400416034343698204186575808495617
@@ -52,7 +51,7 @@ def check_pair(path,a,b):
     return dict(checked_rows_per_witness=len(rows),same_inputs=h['inputs'],different_outputs=changed),checked
 
 def write_control(path,outputs=2,ambiguous=False):
-    """Synthetic test fixture: independent boolean roots; never a dataset plan."""
+
     inputs=1 if ambiguous else outputs;wires=1+outputs+inputs;rows=[]
     for i in range(1,outputs+1):
         rows.append(({i:1},{i:1,0:P-1},{}))

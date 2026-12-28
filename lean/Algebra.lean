@@ -48,8 +48,7 @@ theorem residual_eq {K : ℕ → Prop} {x y : Env p} (h : agree K x y)
 
 section
 variable [Fact p.Prime]
-/-- The final coefficient identity is checked symbolically, independently of
-    satisfiability. A singleton combination covers the ordinary row rule. -/
+
 theorem span {K : ℕ → Prop} {x y : Env p} (h : agree K x y) (rs : Combination p)
     (rows : ∀ r ∈ rs, eval x r.2 = 0 ∧ eval y r.2 = 0)
     (q : ℕ) (a : ZMod p) (nz : a ≠ 0)
@@ -80,8 +79,7 @@ theorem zero_test {x t y a b : ZMod p} (nz : b ≠ 0)
 
 end
 
-/-- Specialization inside a branch is valid only at assignments realizing
-    every substituted constant. Both copies must separately satisfy this. -/
+
 def substEnv (c : ℕ → Option (ZMod p)) (x : Env p) : Env p :=
   fun w => (c w).getD (x w)
 theorem specialize (c : ℕ → Option (ZMod p)) (x : Env p)
@@ -92,8 +90,7 @@ theorem specialize (c : ℕ → Option (ZMod p)) (x : Env p)
   | none => rfl
   | some v => exact (ok w v e).symm
 
-/-- Each reverse elimination adds a scaled zero row. The equality also
-    allows normalization such as replacing a Boolean square by its bit. -/
+
 inductive Recovery (x : Env p) (start : ZMod p) : ZMod p → Prop
   | base : Recovery x start start
   | step {old next : ZMod p} (prev : Recovery x start old)
@@ -110,7 +107,7 @@ theorem recovered_pack {x y : Env p} {q : ℕ} {bs cs : List Bool}
     (eq : x q=y q) : bs=cs :=
   pack_inj len small ((recover a).symm.trans (eq.trans (recover b)))
 
-/-- Bridge a scaled residual to signed integer differences. -/
+
 def value (left : Bool) : List Limb → ℤ
   | [] => 0
   | d::ds => d.a * (if left then d.x else d.y) + value left ds

@@ -1,4 +1,3 @@
-"""Verify an existing corpus against the published manifest."""
 import csv
 import hashlib
 from pathlib import Path

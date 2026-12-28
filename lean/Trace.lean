@@ -41,17 +41,14 @@ def seed (C : Circuit p) : Known := fun q => q=0 ∨ q ∈ C.inputs
 def add (K : Known) (q : ℕ) : Known := fun w => w=q ∨ K w
 def both (G H : Ctx p) : Ctx p := fun x y => G x y ∧ H x y
 
-/-- The only external positive wire facts. Instantiate with the precise
-    elementary facts certified by the native tool or optional plugin.
-    The predicate is fixed for a circuit, independent of the search policy. -/
+
 structure Tools (C : Circuit p) where
   native : Known
   plugin : Known
   nativeOK : Sound C (root p) native
   pluginOK : Sound C (root p) plugin
 
-/-- The semantic obligation behind an accepted UNSAT response. B may omit
-    unused shared wires. SAT, timeout and a bare status string provide no proof. -/
+
 def NoModel (S : List (Row p)) (B : Known) (q : ℕ) :=
   ¬ ∃ x y : Env p, x 0=1 ∧ y 0=1 ∧ (∀ r ∈ S, holds x r ∧ holds y r) ∧
       agree B x y ∧ x q ≠ y q
@@ -65,8 +62,7 @@ theorem slice_sound {C : Circuit p} {G : Ctx p} {K B : Known} {S : List (Row p)}
     fun r hr => ⟨ok.1.2 r (sub r hr),ok.2.1.2 r (sub r hr)⟩,
     fun w hw => prior x y ok ctx w (boundary w hw),ne⟩
 
-/-- Finite accepted derivations. A contextual premise is scoped by G.
-    Only join can export branch conclusions to the parent. -/
+
 inductive Trace {C : Circuit p} (T : Tools C) : Ctx p → Known → Prop where
   | start (G) : Trace T G (seed C)
   | native (G) : Trace T G T.native
@@ -123,8 +119,7 @@ theorem trace_sound [Fact p.Prime] {C : Circuit p} {T : Tools C} {G K}
     · exact k w known
     · exact (cover x y h g k).elim (fun a => l x y h ⟨g,a⟩ w u) (fun b => r x y h ⟨g,b⟩ w v)
 
-/-- Specialization of join to the actual sign-equality / zero-magnitude split.
-    The alternatives may overlap. Both copies are constrained in the zero branch. -/
+
 def sameWire (p w : ℕ) : Ctx p := fun x y => x w=y w
 def zeroBoth (p w : ℕ) : Ctx p := fun x y => x w=0 ∧ y w=0
 theorem signed_join {C : Circuit p} {T : Tools C} {G K L R} (prev : Trace T G K)

@@ -1,4 +1,3 @@
-"""Recognize and replay a strict BN254 radix-4 comparison against p-1."""
 import hashlib
 from collections import Counter
 from pathlib import Path
@@ -61,7 +60,7 @@ def candidates(view, known, target):
 
 
 class CheckedRows:
-    """Reconstruct all selected polynomials directly from the second R1CS reader."""
+
 
     def __init__(self, header, rows, alias_rows):
         count, outs, pubs, privs = header
@@ -119,7 +118,7 @@ class CheckedRows:
 
 
 def verify(raw, known, target, certificate):
-    """Replay the certificate. The caller supplies only independently shared wires."""
+
     raw = Path(raw)
     require(hashlib.sha256(raw.read_bytes()).hexdigest() == certificate["raw_sha256"], "different raw circuit")
     header, rows = read_r1cs(raw)
@@ -141,8 +140,8 @@ def verify(raw, known, target, certificate):
         q = checker.polynomial(part["row"])
         coeff = q.pop((w,),0)
         require(w not in (lo,hi) and coeff and all(set(m) <= {lo,hi} for m in q), "invalid comparator tile")
-        # Exhaust the four Boolean inputs against the corresponding radix-4
-        # digit of p-1. Checking all entries permits equivalent R1CS encodings.
+
+
         limit = ((P - 1) >> (2*j)) & 3
         for value in range(4):
             one = {b for b,on in ((lo,value & 1),(hi,value & 2)) if on}
@@ -153,11 +152,11 @@ def verify(raw, known, target, certificate):
     require(len(set(tiles)) == len(tiles) and acc not in tiles, "invalid comparator tile sum")
     checker.equation(certificate["sum_row"], {(acc,):-1, **{(w,):1 for w in tiles}})
     require(127*(1 << 128) < (1 << 135) < P and P.bit_length() == 254, "unsupported field")
-    # The integer sum cannot wrap. Modulo 2^128 its signed remainder is
-    # sum_j s_j 2^j, with s_j equal to +1 for a smaller digit and -1 for a
-    # greater digit. Its magnitude is below 2^127. The highest differing
-    # digit controls the sign. Bit 127 zero excludes precisely a negative
-    # remainder, hence the packed integer is <= p-1 and its digits are unique.
+
+
+
+
+
     established = {source,*bits}
     for proj in certificate["projections"]:
         w, digits = checker.pack(proj)

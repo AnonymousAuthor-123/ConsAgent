@@ -3,9 +3,7 @@ set_option autoImplicit false
 namespace ConsAgent
 variable {p : ℕ}
 
-/-- Local evidence after replay of raw rows in the current pair context.
-    All equations here are premises on rows, coefficients or representations.
-    No constructor accepts a proposed equality merely because a model says so. -/
+
 inductive Local (K : ℕ → Prop) (x y : Env p) (q : ℕ) : Prop where
   | linear (rs : Combination p)
       (rows : ∀ r ∈ rs, eval x r.2 = 0 ∧ eval y r.2 = 0)
@@ -60,8 +58,7 @@ theorem local_sound [Fact p.Prime] {K : ℕ → Prop} {x y : Env p} {q : ℕ}
   | mag _ _ _ _ _ _ a b small u v l r =>
     rw [l,r,(magnitude a b small u v).1]
 
-/-- A row with a nonzero magnitude coefficient and opposite residuals
-    at the two Boolean values yields the signed expression used above. -/
+
 theorem signed_row [Fact p.Prime] {a m t : ZMod p} (nz : a ≠ 0) (s : Bool)
     (row : a*m + (if s then -t else t) = 0) :
     m = signed s (-t/a) := by
@@ -71,8 +68,7 @@ theorem signed_row [Fact p.Prime] {a m t : ZMod p} (nz : a ≠ 0) (s : Bool)
   · field_simp
     linear_combination row
 
-/-- A local zero constraint with a nonzero multiplier determines its tile.
-    The replay checks the right candidate for all four Boolean inputs. -/
+
 theorem tile_lookup [Fact p.Prime] (a w : ZMod p) (f g : Bool → Bool → ZMod p)
     (nz : a ≠ 0) (table : ∀ i j, a * g i j + f i j = 0)
     (i j : Bool) (row : a*w + f i j = 0) : w = g i j :=

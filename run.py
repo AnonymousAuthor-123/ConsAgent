@@ -1,4 +1,3 @@
-"""Check determinacy certificates or a supplied pair of complete assignments."""
 import argparse
 import hashlib
 import json
@@ -18,7 +17,7 @@ from independent_r1cs import P, read_r1cs
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Check determinacy certificates or a supplied pair of complete assignments.')
     parser.add_argument("circuit", type=Path)
     parser.add_argument("--pair", type=Path, help="JSON array containing two assignments")
     parser.add_argument("--out", type=Path, help="new directory for pair evidence")

@@ -3,15 +3,13 @@ set_option autoImplicit false
 namespace ConsAgent
 variable {p : ℕ}
 
-/-- Reusable inverse propagation, with the domain check explicit. -/
+
 theorem inverse_on {A B : Type} {D : A → Prop} {f : A → B}
     (inj : ∀ a b, D a → D b → f a = f b → a = b)
     {a b : A} (da : D a) (db : D b) (eq : f a = f b) : a = b :=
   inj a b da db eq
 
-/-- Worked composition. The decoded raw relations for each satisfying execution
-    give a Boolean sign, a bounded signed magnitude, and q = sign * magnitude.
-    At zero, sign can be free. The proof does not require it globally shared. -/
+
 def SignedRows (C : Circuit p) (w s m q B : ℕ) : Prop :=
   ∀ x, sat C x → ∃ (i : Bool) (n : ℕ), n ≤ B ∧ x s=i.toNat ∧ x m=n ∧
     (n : ZMod p) = signed i (x w) ∧ x q = x s * x m
@@ -58,7 +56,7 @@ theorem signed_composition {C : Circuit p} {T : Tools C} {G K}
   · exact Or.inr ⟨Or.inl eq,Or.inl eq⟩
   · exact Or.inl (Or.inr old)
 
-/-- This corollary requires no native or plugin facts. -/
+
 theorem signed_output [Fact p.Prime] {C : Circuit p} {w s m q B : ℕ}
     (input : w ∈ C.inputs) (small : 2*B < p) (rows : SignedRows C w s m q B)
     (out : C.outputs = [q]) : Unique C := by
