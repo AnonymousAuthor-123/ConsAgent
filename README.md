@@ -1,10 +1,40 @@
 # ConsAgent
 
-This repository contains the structural proof engine, independent evidence
-checkers, Lean formalization and source catalog for the evaluation circuits.
-It is a partial research artifact. It does not include the LLM search workers,
-model endpoints, baseline runners or compiled third-party benchmark archive.
-It cannot reproduce the full experimental tables on its own.
+ConsAgent checks whether the declared inputs of an R1CS circuit over the BN254
+scalar field uniquely determine its declared outputs. It combines a structural
+proof engine (native propagation, five structural rules and proof composition),
+a Proof Agent that selects local SMT proof tasks, a Witness Agent that searches
+for counterexample assignment pairs, a coordinator that runs both branches in
+parallel, and independent evidence checkers that accept only checked evidence.
+
+This repository contains:
+
+- the standalone structural proof engine and evidence checkers (`src/`, `run.py`),
+  the Lean 4 formalization (`lean/`), and the evaluation circuit catalog
+  (`datasets/`);
+- the full workflow source of the evaluated system (`research/`): Proof Agent
+  (`run.py`, `worker.py`, `model_feedback.py`, `slice_proof.py`), Witness Agent
+  (`counterexample_model.py`, `counterexample.py`), evidence lane and
+  full-circuit checks (`evidence_lane.py`, `full_decision.py`,
+  `review_worker.py`), coordinator (`portfolio.py`, `batch50.py`,
+  `portfolio_remote.py`, `bounded_run.py`), inference modules and verifiers,
+  prompt templates (`PROMPT.txt`, `INDEXED_PROMPT.txt`, `PARALLEL.md`), and the
+  main experiment release snapshot (`research/parallel_evidence_5f36d5b903f9/`)
+  plus the ablation variant (`research/parallel_evidence_basictools_noadvance_20261203/`);
+- the de-identified statistical supplement (`supplement/`) sufficient to
+  recompute Tables 1-4 and the coverage-by-size figures (Figure 3 / Figure 6),
+  extended per-circuit de-identified tables (`supplement/v23/`), the RQ2 stage
+  table (`supplement/rq2_stages_286.csv`) and timing records
+  (`supplement/timing_rq1_unique_branch.csv`);
+- scripts for independent evidence verification, table reconstruction, timing
+  summaries, baseline adapters and release hygiene (`scripts/`);
+- frozen sample manifests with SHA-256 hashes (`data/`) and documentation
+  (`docs/`).
+
+What is not included: third-party raw circuit binaries (acquisition/build
+instructions and SHA-256 manifests are provided instead), API credentials,
+raw model transcripts and logs, and real-circuit vulnerability audit records
+(withheld pending security review and responsible disclosure).
 
 ## Quick start
 
@@ -39,6 +69,62 @@ It accepts version 1 R1CS over the BN254 scalar field.
 | checker.py | Validation of a supplied pair on the original constraints |
 | canonical_r1cs.py, independent_r1cs.py | Separate binary readers |
 
+The full evaluation workflow is not part of this standalone subset; see
+`research/` for the complete agents and coordinator, and `docs/MODULE-MAP.md`
+for the mapping between paper sections and modules.
+
+## Full workflow source (research/)
+
+- `research/parallel_evidence_5f36d5b903f9/`: main experiment release snapshot
+  (24 files + `release.json`), including the dual-branch portfolio coordinator
+  and prompts.
+- `research/parallel_evidence_basictools_noadvance_20261203/`: ablation variant.
+- `research/unique_context_v1/`, `unique-compose-3CVor5ZV/`,
+  `sol_continuous_v1/`, `smt_workspace_engine_v1/kernel/`,
+  `flash_full100_v1/`, `nonunique_closure_v1/`, `unique_followup/`,
+  `unique_only_pilot_20261201/`, `unique_four/`, `process_guard_v2/`,
+  `unique_deepseek_v1/`: proof worker, constraint kernel, verifiers, resource
+  guard and LLM request helpers.
+- Running the workflow requires Linux with systemd user units and cgroup v2
+  (for `bounded_run.py`), Python 3.12+, cvc5 (used with `gb` and `split`
+  configurations), a Picus/Racket toolchain for native checks, raw circuits
+  arranged as described in `data/README.md`, and user-supplied model API
+  credentials. See `scripts/README.md` for full-workflow, ablation
+  (`--no-model`, `--no-rules`, `--model-driven`), counterexample-only and
+  baseline invocations.
+
+## Evidence verification (no solver, no API key)
+
+~~~sh
+python3 scripts/verify_evidence.py selftest
+python3 scripts/verify_evidence.py unique k0018.r1cs <sha256> row-certificate.json
+python3 scripts/verify_evidence.py nv <bundle_dir> --raw k0048.r1cs
+~~~
+
+The `unique` command replays a row certificate with an independent binary reader
+and proof-step verifier. The `nv` command checks a supplied assignment pair with
+two independent binary readers and exact modular arithmetic on all original
+rows, and verifies `bundle.json` hash bindings.
+
+## Reproducing the reported tables
+
+~~~sh
+(cd supplement && python3 summarize.py)   # Tables 1-4 and the size-coverage tables
+python3 scripts/make_tables_from_v23.py   # per-circuit supplement: Tables 1-4 (+ Table 2 overlaps)
+python3 scripts/time_accounting.py supplement/timing_rq1_unique_branch.csv
+~~~
+
+- `supplement/summarize.py` reads the frequency tables `circom.csv`,
+  `models.csv`, `frontends.csv`, `sizes.csv` and recomputes Tables 1-4 and the
+  coverage-by-size table for the 622 external circuits (Figure 6, "Coverage by
+  size for external circuits"; Figure 3 in earlier drafts).
+- `scripts/make_tables_from_v23.py` recomputes the same numbers from the
+  de-identified per-circuit tables in `supplement/v23/` and additionally reports
+  the per-stage overlap columns of Table 2.
+- Timing fields and accounting are described in `docs/TIMING.md`; the CSV
+  contains the wall-clock times of the 679 UNIQUE workflow results.
+- Samples and RQ setup are documented in `docs/REPRODUCTION.md`.
+
 ## Evaluation catalog
 
 The 1,732 distinct SHA-256 digests in [the manifest](datasets/manifest.csv)
@@ -59,6 +145,9 @@ To check an existing corpus arranged as FRONTEND/SHA256.r1cs, run
 `python3 datasets/check.py /path/to/corpus`. The script checks every file
 without uploading anything.
 
+The frozen sample manifests for the paper's evaluation frames are in `data/`
+(`sample-1110.json`, `sample-286.json`, `sample-268.json`).
+
 ## Lean 4
 
 Install elan, then run the following from the repository root.
@@ -74,3 +163,34 @@ The Lean version and mathlib revision are pinned. The initial build requires
 network access. ConsAgent.lean checks the main theorem names, including
 consagent_sound and policy_sound. The theorems concern the formal calculus
 under the assumptions in Soundness.lean. They do not certify the executable.
+
+## Data availability
+
+The anonymous repository contains the source code of ConsAgent (the complete
+workflow including the Proof Agent, Witness Agent, coordinator, inference and
+checking components, prompt templates, baseline adapters, and the Lean
+formalization), the de-identified statistical supplement sufficient to
+recompute Tables 1-4 and the coverage-by-size figures and to check timing
+records, dataset manifests with SHA-256 hashes, and evidence verification
+tools. The repository does not redistribute third-party circuit binaries;
+acquisition/build instructions and SHA-256 manifests are provided instead.
+API credentials and raw model transcripts are not included; re-running the
+agents requires user-supplied credentials and is non-deterministic. Automated
+vulnerability-discovery results on real circuits are withheld pending security
+review and responsible disclosure.
+
+## License and third-party notices
+
+The project license is to be selected before publication. Third-party
+components (cvc5, Racket/Picus, ConsCS, CIVER, Lean, Python packages and
+circuit repositories) retain their own licenses; see
+`docs/RELEASE-CHECKLIST.md` and `docs/DATASETS.md`.
+
+Sanitization note: relative to the internal frozen snapshot, only default
+path/credential strings were replaced (credential defaults point to
+`config/*.json`; `CONSAGENT_ROOT`, `CVC5`, `RACKET_BIN` and related paths are
+environment-configurable). `research/PUBLIC-PATH-PATCHES.json` lists each
+changed file with before/after SHA-256 and notes that `release.json` hashes
+refer to the pre-sanitization copies. Existing `src/` files follow the
+repository convention of stripped comments/docstrings; the full workflow files
+under `research/` preserve the archived experiment snapshot.

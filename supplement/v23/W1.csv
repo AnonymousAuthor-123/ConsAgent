@@ -1,0 +1,7 @@
+"path","n","denominator","logs_visible","logs_missing","calls_median","calls_q1","calls_q3","wall_median"
+"first_accept_no_prior_exec_failure","NA","62","0","62","NA","NA","NA","NA"
+"first_accept_after_exec_failure","NA","62","0","62","NA","NA","NA","NA"
+"rejection_feedback_revision","NA","62","0","62","NA","NA","NA","NA"
+"rejection_then_accept_feedback_unconfirmed","NA","62","0","62","NA","NA","NA","NA"
+"other_or_cross_run","NA","62","0","62","NA","NA","NA","NA"
+"insufficient_record","62","62","0","62","NA","NA","NA","NA"

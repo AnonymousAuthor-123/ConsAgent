@@ -1,0 +1,7 @@
+configuration,unique,nonunique,total
+GPT,175,57,286
+GPT + Flash,175,84,286
+Claude,173,65,286
+Claude + Flash,173,71,286
+DeepSeek-V4-Flash,172,76,286
+GLM-5.4,174,43,286

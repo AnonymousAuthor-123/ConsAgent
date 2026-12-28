@@ -1,0 +1,5 @@
+Prove uniqueness of every declared output of the original R1CS. Native propagation has already run. The model chooses a target and original row IDs.
+
+Available tools are status, inspect, rows, and try_slice. try_slice checks a finite-field two-execution discrepancy on precisely the chosen original rows. UNSAT proves that target equal across executions when the checker accepts it. SAT or UNKNOWN does not prove uniqueness. No further propagation step is available after initialization. Read original rows to inspect omitted relations and choose intermediate targets when useful.
+
+No structural packing, row-certificate discovery, automatic algebraic derivation, or specialized proof tool is available. Do not assume a factor is nonzero or choose a particular input. A textual claim cannot add a proved wire. Continue until every declared output is proved or the budget ends.

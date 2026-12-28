@@ -1,0 +1,22 @@
+{
+  "a9ec933394fdc20cd29ec804d4132f0ee27c4ccfa481b7d7c2011ca446b650ce": {
+    "symbols": "k0003.sym.gz",
+    "sym_sha256": "3d3cf5d74626b0839163d9050c867183376cac4d4a9f6b2f659108291beeb53f",
+    "compiler_sha256": "85342c7ff332d948df7c0c50ecf201e6129349aef550ce873f3c811b79fe53a3"
+  },
+  "1ed5f3f89e8f4558aa87b5725c17e9a613fb4e75fc182ab3cf335c77dc8f8585": {
+    "symbols": "k0197.sym.gz",
+    "sym_sha256": "ff445982648caf6289c320934b60cc9240b9c4e5b4e6e4a963009aac7dca7fe9",
+    "compiler_sha256": "85342c7ff332d948df7c0c50ecf201e6129349aef550ce873f3c811b79fe53a3"
+  },
+  "96fdd605632378d04e34d28767cc2aa069249673266a69f33c7dd9935ecc009f": {
+    "symbols": "k0211.sym.gz",
+    "sym_sha256": "6adfd668dc9e06803e66c3d51f2134626cb5ffdaee44fcb29bba8234b2fe9977",
+    "compiler_sha256": "85342c7ff332d948df7c0c50ecf201e6129349aef550ce873f3c811b79fe53a3"
+  },
+  "bf0ea5024c769889d9c9e689c50b39d36fa91d82bd34d456ff0e873356091ded": {
+    "symbols": "k0556.sym.gz",
+    "sym_sha256": "dc468ce1acbc289ce7a23be4c5113673744b473907a9ff7cbe969f787e6883ea",
+    "compiler_sha256": "85342c7ff332d948df7c0c50ecf201e6129349aef550ce873f3c811b79fe53a3"
+  }
+}

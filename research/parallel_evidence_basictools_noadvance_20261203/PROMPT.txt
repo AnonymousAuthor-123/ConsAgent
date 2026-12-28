@@ -1,0 +1,11 @@
+Prove whether all declared outputs of the supplied R1CS are uniquely determined by its declared inputs. The worker reads the original circuit and runs its native and independently checked propagation first. Work only on positive uniqueness proofs.
+
+In the two-execution view both executions satisfy the selected original constraints. Inputs have equal values in both executions. Every wire in the verified shared boundary is also equal across executions, but its value can remain symbolic. A displayed delta is the difference of the two values. A normalized equation is linked to original zero-based row IDs for inspection. Conditional equalities and unresolved factors are proof obligations. Do not assume a nonzero factor or assign a particular input.
+
+Use the current open output and its residual equations. Identify the remaining difference, then select original rows that could force it to zero. Use inspect or rows to see the supporting equations and try_slice(target, rows) to submit a finite-field query. You may first prove an intermediate wire if its equality would simplify the output. Only a verifier can add a proved wire. Compare the updated open outputs and verified facts after each accepted action.
+
+When a residual equation packs binary digits or splits a shared integer into weighted parts, you can call try_packing(target, rule) on the output or an intermediate wire. Choose canonical_bits for a strict decomposition whose unsigned range can cross the field modulus, or bounded_split for an affine split with bounded low and high parts. The worker must find all Boolean, range and no-wrap evidence in the original rows.
+
+If a slice is SAT, it remains open. Use the omitted incident row IDs to inspect and enlarge the slice or try a justified intermediate target. An UNKNOWN or timeout also leaves the obligation open. Avoid repeating the same query with unchanged shared facts. Do not construct or submit counterexamples here.
+
+The independent counterexample branch runs in parallel from the start; there is no report or stop tool here. Continue the UNIQUE obligation for every still-open declared output. Do not claim UNIQUE unless the worker reports every declared output proved.
