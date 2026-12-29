@@ -113,11 +113,11 @@ python3 scripts/make_tables_from_v23.py
 
 | Paper | Experiment | Public inputs |
 |---|---|---|
-| Section 4.2 / 4.4 | Dataset composition (1,732 circuits) and the six R1CS row-count bins | Circom and non-Circom size bins |
-| RQ1 (Section 5.1), Table 1 and Figures 3, 5, 6 | Verification performance on 1,110 Circom circuits | Six verdicts per circuit, verifier-overlap sets, and elapsed times for resolved cases |
-| RQ2 (Section 5.2), Table 2 | Component contributions on 286 circuits | Cumulative stages within each branch |
-| RQ3 (Section 5.3), Table 3 | Eight model configurations on the same 286 circuits | Six per-circuit series and two per-circuit Qwen series combining all runs per model |
-| RQ3 (Section 5.3), Table 4 and Figure 7 | Generalization to five additional frontends | 622 circuits with four verifier outcomes each and row-count bins |
+| Section 4.2, Table 1 | Circuit size distribution of 1,732 circuits | Circom and non-Circom size bins |
+| RQ1 (Section 5.1), Table 2 and Figures 3, 5, 6 | Verification performance on 1,110 Circom circuits | Six verdicts per circuit, verifier-overlap sets, and elapsed times for resolved cases |
+| RQ2 (Section 5.2), Table 3 | Component contributions on 286 circuits | Cumulative stages within each branch |
+| RQ3 (Section 5.3), Table 4 | Eight LLM configurations on the same 286 circuits | Six per-circuit series and two per-circuit Qwen union series |
+| RQ3 (Section 5.3), Table 5 and Figure 7 | Generalization to five additional frontends | 622 circuits with four verifier outcomes each and row-count bins |
 
 The [reproduction guide](docs/REPRODUCTION.md) maps each calculation to its input files.
 See [timing](docs/TIMING.md) for the definition of elapsed time in Figure 6 ("time per selected run", earlier attempts excluded).

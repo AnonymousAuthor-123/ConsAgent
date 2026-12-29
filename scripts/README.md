@@ -15,8 +15,8 @@ python scripts/verify_evidence.py nv <bundle_dir> --raw <kXXXX.r1cs>
 ## 2. Statistical tables and timing
 
 ```bash
-(cd supplement && python summarize.py)      # aggregate arithmetic checks for Tables 1-4 and Figure 7 non-Circom size aggregates
-python scripts/make_tables_from_v23.py      # Tables 1-4 and Figures 3, 5, 6, 7 (all eight Table 3 configurations, including per-circuit Qwen union)
+(cd supplement && python summarize.py)      # aggregate arithmetic checks for Tables 2-5 and Figure 7 non-Circom size aggregates
+python scripts/make_tables_from_v23.py      # Tables 1-5 and Figures 3, 5, 6, 7 (all eight Table 4 configurations, including per-circuit Qwen union)
 python scripts/time_accounting.py supplement/timing_rq1_unique_branch.csv
 ```
 
@@ -53,7 +53,7 @@ Using the same `batch50.py` entry point:
 | + model proof search (single/multi-round) | `--model-driven` (or default portfolio with model) |
 | Full workflow | no ablation flag |
 
-The per-stage columns in `supplement/rq2_stages_286.csv` record the cumulative outcomes used in Table 2.
+The per-stage columns in `supplement/rq2_stages_286.csv` record the cumulative outcomes used in Table 3.
 
 ### Model routing and failure handling
 

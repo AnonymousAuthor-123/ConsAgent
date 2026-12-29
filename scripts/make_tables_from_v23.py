@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Tables 1-4 and Figures 3, 5, 6 and 7. See docs/REPRODUCTION.md."""
+"""Check Tables 1-5 and Figures 3, 5, 6 and 7. See docs/REPRODUCTION.md."""
 from __future__ import annotations
 
 import csv
@@ -31,7 +31,7 @@ def table1(diag):
     ca = sum(v["consagent"] in RESOLVED for v in by.values())
     def gains(base):
         return (ca-base, pct(ca-base,base)) if base else ("-", "-")
-    print("Table 1: verification results on 1,110 Circom circuits (verifier, UNI, NON, UNK, resolved, RR, net, relative gain)")
+    print("Table 2: verification results on 1,110 Circom circuits (verifier, UNI, NON, UNK, resolved, RR, net, relative gain)")
     for tool in TOOLS + ["consagent"]:
         counts = Counter(by[c].get(tool, "UNK") for c in by)
         u, v = counts.get("UNI", 0), counts.get("NON", 0)
@@ -47,7 +47,7 @@ def table1(diag):
 
 
 def table2(stages):
-    print("Table 2: component contributions on 286 Circom circuits (branch, stage, UNI, NON, UNK, resolved, RR, added, relative gain)")
+    print("Table 3: component contributions on 286 Circom circuits (branch, stage, UNI, NON, UNK, resolved, RR, added, relative gain)")
     unique_rows = [
         ("native", lambda r: r["native"] == "1"),
         ("+structural", lambda r: r["native"] != "1" and r["stage2"] == "1"),
@@ -73,7 +73,7 @@ def table2(stages):
 
 
 def table3(model_rows, qwen_rows):
-    print("Table 3: verification results by model configuration (configuration, U, N, unresolved, resolved, RR)")
+    print("Table 4: verification results by large language model configuration (configuration, U, N, unresolved, resolved, RR)")
     display = {"gpt_pure": "GPT", "gpt_flash": "GPT -> Flash", "claude_5_5": "Claude",
                "claude_flash": "Claude -> Flash", "deepseek_flash": "DeepSeek-V4-Flash",
                "glm_5_4": "GLM-5.4"}
@@ -85,7 +85,7 @@ def table3(model_rows, qwen_rows):
         n = sum(counts.values())
         u, v = counts.get("UNI", 0), counts.get("NON", 0)
         print(display[key], u, v, n - u - v, u + v, pct(u + v, n))
-    paper = {row["configuration"]: row for row in read(ROOT / "supplement/table3_qwen.csv")}
+    paper = {row["configuration"]: row for row in read(ROOT / "supplement/table4_qwen.csv")}
     for name, key in (("Qwen3.5-27B", "qwen27"), ("Qwen3.5-9B", "qwen9")):
         counts = Counter(row[key] for row in qwen_rows)
         n = sum(counts.values())
@@ -98,7 +98,7 @@ def table3(model_rows, qwen_rows):
 
 
 def table5(external):
-    print("Table 4: verification results by circuit frontend (n, Picus, ConsCS, CIVER [RR/pp/gain], UNI, NON, UNK, RR)")
+    print("Table 5: verification results by circuit frontend (n, Picus, ConsCS, CIVER [RR/pp/gain], UNI, NON, UNK, RR)")
     for name in sorted({r["frontend"] for r in external}) + ["All"]:
         rows = [r for r in external if name == "All" or r["frontend"] == name]
         n = len(rows)
@@ -114,11 +114,15 @@ def table5(external):
 def sizes(diag, external):
     bins = ["100","1000","10000","100000","1000000",">1000000"]
     tools = ["consagent"] + TOOLS
-    print("Section 4.4 size bins: upper bound, Circom, non-Circom, total")
+    print("Table 1: circuit size distribution (upper bound, Circom, non-Circom, total)")
+    circom_counts, non_counts = [], []
     for b in bins:
         n = sum(r["tool"] == "consagent" and r["size_bin"] == b for r in diag)
         m = sum(r["size_bin"] == b for r in external)
+        circom_counts.append(n); non_counts.append(m)
         print(b, n, m, n+m)
+    if circom_counts != [363, 258, 256, 87, 88, 58] or non_counts != [312, 114, 79, 74, 39, 4]:
+        raise ValueError("Table 1 size distribution mismatch")
     print("Figure 5: Circom RR by upper bound", *tools)
     for b in bins:
         rows = [r for r in diag if r["size_bin"] == b]
