@@ -4,37 +4,39 @@ Run `python3 scripts/make_tables_from_v23.py` from the repository root. The scri
 
 ## Section 4. Experimental design
 
-The evaluation unit is a compiled circuit. Table 1 groups circuits by R1CS row count. Each bin includes its upper bound. Count one record per circuit in `v23/circom_diag.csv` and `v23/external.csv`. The [dataset catalog](../datasets/manifest.csv) identifies compiled inputs by SHA-256.
+The evaluation unit is a compiled circuit. Section 4.4 defines the six R1CS row-count bins (`[0,100]`, `(100,1,000]`, `(1,000,10,000]`, `(10,000,100,000]`, `(100,000,1,000,000]`, `(1,000,000,inf)`); each bin includes its upper bound. Count one record per circuit in `v23/circom_diag.csv` and `v23/external.csv`. The [dataset catalog](../datasets/manifest.csv) identifies compiled inputs by SHA-256.
 
-The [sample manifests](../data/README.md) fix the 1,110 Circom circuits and the shared 286-circuit subset for RQ2 and the model comparison. The script checks the subset against the stage records and all six available per-circuit model series. The earlier 268-circuit cohort is archival. The manifests identify the selected instances but do not reproduce the random draw.
+The [sample manifests](../data/README.md) fix the 1,110 Circom circuits and the shared 286-circuit subset for RQ2 and the model comparison. The script checks the subset against the stage records and all eight model series in Table 3. The earlier 268-circuit cohort is archival. The manifests identify the selected instances but do not reproduce the random draw.
 
 A circuit is resolved when its verdict is UNI or NON. RR is the percentage resolved among all circuits in the group, including unresolved cases in the denominator. Relative gain divides the difference in resolved counts by the comparator count. A percentage-point difference subtracts the two resolution rates before rounding.
 
-## RQ1. Verification performance
+## RQ1. Verification performance (Section 5.1)
 
-- **Table 2** groups `v23/circom_diag.csv` by verifier. The baseline union counts a circuit once if any of the five baselines resolved it.
+- **Table 1** groups `v23/circom_diag.csv` by verifier. The baseline union counts a circuit once if any of the five baselines resolved it.
 - **Figure 3** groups circuits by the exact set of verifiers that resolved them. Overlap measures coverage even when verdicts disagree. Exclusive coverage and the net difference in counts are distinct.
-- **Figure 4** illustrates two cases discussed in Section 5.1.1. It contains source excerpts.
+- **Figure 4** illustrates two cases discussed in Section 5.1.1. It contains source excerpts and no data file.
 - **Figure 5** computes each verifier's RR within each Circom size bin.
-- **Figure 6** uses `elapsed.csv`. The script checks verdicts against Table 2 inputs and reconstructs the cumulative counts at the thresholds in `figure6.csv`. See [timing](TIMING.md).
+- **Figure 6** uses `elapsed.csv`. The script checks verdicts against Table 1 inputs and reconstructs the cumulative counts at the thresholds in `figure6.csv`. See [timing](TIMING.md).
 
-## RQ2. Component contributions
+## RQ2. Component contributions (Section 5.2)
 
-Table 3 uses `rq2_stages_286.csv`. Within each branch, credit a circuit to the first stage that resolves it. Each row reports cumulative coverage over all 286 circuits. Added counts and relative gains compare adjacent stages in the same branch.
+Table 2 uses `rq2_stages_286.csv`. Within each branch, credit a circuit to the first stage that resolves it. Each row reports cumulative coverage over all 286 circuits. Added counts and relative gains compare adjacent stages in the same branch.
 
 | Branch | Fields in stage order |
 |---|---|
 | Proof | `native` (UCP), `stage2` (structural reasoning), `no_model_unique` (composition and propagation), `model_unique` (Proof Agent) |
 | Witness | `no_model_cex` (direct SMT), `oneshot` (single response), `full` (feedback-guided iteration) |
 
-## RQ3. Generalizability
+## RQ3. Generalizability (Section 5.3)
 
-**Table 4.** In a combination, the primary model handles the task first. Flash takes over on a safety refusal. The script groups `v23/model_matrix.csv` by configuration for the four commercial models and two combinations. The two Qwen rows in `table4_qwen.csv` are copied from the paper. Only their arithmetic can be checked here. Per-circuit comparisons across all eight configurations require additional records.
+**Table 3.** In a combination, the primary model handles the task first and Flash takes over on a safety refusal. The script groups `v23/model_matrix.csv` by configuration for the four commercial models and two combinations, and reads `v23/qwen_matrix_286.csv` for the two open-source models. Following the paper note ("Qwen results combine all runs per model"), each Qwen circuit is UNI if any run of that model yielded UNIQUE, NON if any run yielded NONUNIQUE_VERIFIED, and UNK otherwise; no circuit has conflicting verdicts across runs. The resulting aggregates (`supplement/table3_qwen.csv`: 171/24/195 for Qwen3.5-27B and 172/19/191 for Qwen3.5-9B) are checked against the per-circuit series when the script runs. Per-circuit comparisons across all eight configurations are therefore available from the two CSVs.
 
-**Table 5.** Group `v23/external.csv` by frontend. Compare ConsAgent separately with Picus, ConsCS and flat CIVER. The pooled row uses the 622 individual outcomes. The supplementary non-Circom size breakdown uses those same circuits.
+**Table 4.** Group `v23/external.csv` by frontend. Compare ConsAgent separately with Picus, ConsCS and flat CIVER. The pooled row uses the 622 individual outcomes.
+
+**Figure 7.** The same 622 non-Circom circuits grouped by the six R1CS row-count bins, with resolution rates for ConsAgent and the three common baselines. The script checks the reported checkpoints: 505 circuits with at most 10,000 constraints (ConsAgent 461, ConsCS 394), 117 larger circuits (ConsAgent 70, ConsCS 11) and 39 circuits in the 100,001-1,000,000 bin (ConsAgent 24, Picus 4).
 
 ## Additional checks and reruns
 
-- `python3 supplement/summarize.py` provides a separate arithmetic check from frequency tables and aggregates.
+- `python3 supplement/summarize.py` provides a separate arithmetic check from frequency tables and aggregates (same Table 1-4 and Figure 7 aggregates).
 - `python3 scripts/verify_evidence.py selftest` exercises the evidence checker on synthetic inputs. Checking a specific proof or counterexample requires the matching R1CS and evidence files.
-- [Workflow commands](../scripts/README.md) cover full runs, ablations and baselines. Section 4.5 reports Ubuntu 24.04.5 LTS, two 96-core AMD EPYC 9654 processors, 1.5 TiB RAM, a nominal 1,800 seconds per circuit and a 128 GiB per-task ceiling. Local proofs require UNSAT under both cvc5 configurations. The default model route is GPT-6.1-Sol to DeepSeek-V4-Flash. Record model versions, sampling settings, budgets and retries when rerunning. Model responses can vary.
+- [Workflow commands](../scripts/README.md) cover full runs, ablations and baselines. Section 4.5 reports Ubuntu 24.04.5 LTS, two 96-core AMD EPYC 9654 processors, 1.5 TiB RAM, a nominal 1,800 seconds per circuit for ConsAgent and all baselines, and a 128 GiB maximum memory allocation per task. Local proofs require UNSAT under both cvc5 configurations (gb and split). The default model route is GPT-6.1-Sol (GPT) to DeepSeek-V4-Flash (Flash); GPT is used first and Flash takes over on safety refusals. Record model versions, sampling settings, budgets and retries when rerunning. Model responses can vary.

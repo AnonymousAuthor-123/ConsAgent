@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Tables 1-5 and Figures 3, 5 and 6. See docs/REPRODUCTION.md."""
+"""Check Tables 1-4 and Figures 3, 5, 6 and 7. See docs/REPRODUCTION.md."""
 from __future__ import annotations
 
 import csv
@@ -23,7 +23,7 @@ def pct(x: int, n: int) -> str:
     return f"{100 * x / n:.2f}%"
 
 
-def table2(diag):
+def table1(diag):
     by = defaultdict(dict)
     for row in diag:
         by[row["id"]][row["tool"]] = row["final_verdict"]
@@ -31,7 +31,7 @@ def table2(diag):
     ca = sum(v["consagent"] in RESOLVED for v in by.values())
     def gains(base):
         return (ca-base, pct(ca-base,base)) if base else ("-", "-")
-    print("Table 2: verifier, UNI, NON, UNK, resolved, RR, net, relative gain")
+    print("Table 1: verification results on 1,110 Circom circuits (verifier, UNI, NON, UNK, resolved, RR, net, relative gain)")
     for tool in TOOLS + ["consagent"]:
         counts = Counter(by[c].get(tool, "UNK") for c in by)
         u, v = counts.get("UNI", 0), counts.get("NON", 0)
@@ -46,8 +46,8 @@ def table2(diag):
 
 
 
-def table3(stages):
-    print("Table 3: branch, stage, UNI, NON, UNK, resolved, RR, added, relative gain")
+def table2(stages):
+    print("Table 2: component contributions on 286 Circom circuits (branch, stage, UNI, NON, UNK, resolved, RR, added, relative gain)")
     unique_rows = [
         ("native", lambda r: r["native"] == "1"),
         ("+structural", lambda r: r["native"] != "1" and r["stage2"] == "1"),
@@ -72,8 +72,8 @@ def table3(stages):
                   pct(gain, prev) if prev else '-')
 
 
-def table4(model_rows):
-    print("Table 4: configuration, U, N, unresolved, resolved, RR")
+def table3(model_rows, qwen_rows):
+    print("Table 3: verification results by model configuration (configuration, U, N, unresolved, resolved, RR)")
     display = {"gpt_pure": "GPT", "gpt_flash": "GPT -> Flash", "claude_5_5": "Claude",
                "claude_flash": "Claude -> Flash", "deepseek_flash": "DeepSeek-V4-Flash",
                "glm_5_4": "GLM-5.4"}
@@ -85,15 +85,20 @@ def table4(model_rows):
         n = sum(counts.values())
         u, v = counts.get("UNI", 0), counts.get("NON", 0)
         print(display[key], u, v, n - u - v, u + v, pct(u + v, n))
-
-
-    for row in read(ROOT / "supplement/table4_qwen.csv"):
-        u, v, n = (int(row[k]) for k in ("unique", "nonunique", "total"))
-        print(row["configuration"], u, v, n-u-v, u+v, pct(u+v,n), "(paper aggregate)")
+    paper = {row["configuration"]: row for row in read(ROOT / "supplement/table3_qwen.csv")}
+    for name, key in (("Qwen3.5-27B", "qwen27"), ("Qwen3.5-9B", "qwen9")):
+        counts = Counter(row[key] for row in qwen_rows)
+        n = sum(counts.values())
+        u, v = counts.get("UNI", 0), counts.get("NON", 0)
+        print(name, u, v, n - u - v, u + v, pct(u + v, n))
+        if name in paper:
+            ref = paper[name]
+            if (int(ref["unique"]), int(ref["nonunique"]), int(ref["total"])) != (u, v, n):
+                raise ValueError("Qwen row mismatch with paper aggregate: " + name)
 
 
 def table5(external):
-    print("Table 5: frontend, n, [RR, pp, gain] for Picus, ConsCS, CIVER, UNI, NON, UNK, RR")
+    print("Table 4: verification results by circuit frontend (n, Picus, ConsCS, CIVER [RR/pp/gain], UNI, NON, UNK, RR)")
     for name in sorted({r["frontend"] for r in external}) + ["All"]:
         rows = [r for r in external if name == "All" or r["frontend"] == name]
         n = len(rows)
@@ -109,16 +114,32 @@ def table5(external):
 def sizes(diag, external):
     bins = ["100","1000","10000","100000","1000000",">1000000"]
     tools = ["consagent"] + TOOLS
-    print("Table 1: Circom, non-Circom, total by upper bound")
+    print("Section 4.4 size bins: upper bound, Circom, non-Circom, total")
     for b in bins:
         n = sum(r["tool"] == "consagent" and r["size_bin"] == b for r in diag)
         m = sum(r["size_bin"] == b for r in external)
         print(b, n, m, n+m)
-    print("Figure 5: RR by upper bound", *tools)
+    print("Figure 5: Circom RR by upper bound", *tools)
     for b in bins:
         rows = [r for r in diag if r["size_bin"] == b]
         counts = Counter(r["tool"] for r in rows if r["final_verdict"] in RESOLVED)
         print(b, *(pct(counts[t],len(rows)//len(tools)) for t in tools))
+    print("Figure 7: non-Circom RR by upper bound (n, ConsAgent, Picus, ConsCS, CIVER)")
+    for b in bins:
+        rows = [r for r in external if r["size_bin"] == b]
+        if not rows:
+            continue
+        rr = lambda col: sum(r[col] in RESOLVED for r in rows)
+        print(b, len(rows), *(pct(rr(c), len(rows)) for c in
+                              ("CA_status", "Picus_status", "ConsCS_status", "CIVER_flat_status")))
+    small = [r for r in external if r["size_bin"] in ("100", "1000", "10000")]
+    large = [r for r in external if r["size_bin"] not in ("100", "1000", "10000")]
+    check = (len(small), sum(r["CA_status"] in RESOLVED for r in small),
+             sum(r["ConsCS_status"] in RESOLVED for r in small),
+             len(large), sum(r["CA_status"] in RESOLVED for r in large),
+             sum(r["ConsCS_status"] in RESOLVED for r in large))
+    if check != (505, 461, 394, 117, 70, 11):
+        raise ValueError("Figure 7 checkpoint mismatch: " + str(check))
 
 
 def efficiency(diag):
@@ -149,6 +170,7 @@ def main() -> int:
     diag = read(V23 / "circom_diag.csv")
     stages = read(ROOT / "supplement/rq2_stages_286.csv")
     models = read(V23 / "model_matrix.csv")
+    qwen = read(V23 / "qwen_matrix_286.csv")
     external = read(V23 / "external.csv")
     sample = set(json.loads((ROOT / "data/sample-286.json").read_text())["sample"])
     if len(sample) != 286 or Counter(r["case"] for r in stages) != Counter(sample):
@@ -156,10 +178,14 @@ def main() -> int:
     if len(models) != 286*6 or any(Counter(r["id"] for r in models if r["config"] == k)
                                     != Counter(sample) for k in {r["config"] for r in models}):
         raise ValueError("Model sample mismatch")
+    if len(qwen) != 286 or Counter(r["case"] for r in qwen) != Counter(sample):
+        raise ValueError("Qwen model sample mismatch")
+    if any(r[k] not in ("UNI", "NON", "UNK") for r in qwen for k in ("qwen27", "qwen9")):
+        raise ValueError("Invalid Qwen status")
     sizes(diag,external)
-    table2(diag)
-    table3(stages)
-    table4(models)
+    table1(diag)
+    table2(stages)
+    table3(models, qwen)
     table5(external)
     efficiency(diag)
     return 0
