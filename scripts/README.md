@@ -16,29 +16,29 @@ python scripts/verify_evidence.py nv <bundle_dir> --raw <kXXXX.r1cs>
 
 ```bash
 (cd supplement && python summarize.py)      # aggregate arithmetic checks for Tables 2-5 and Figure 7 non-Circom size aggregates
-python scripts/make_tables_from_v23.py      # Tables 1-5 and Figures 3, 5, 6, 7 (all eight Table 4 configurations, including per-circuit Qwen union)
+python scripts/check_paper_tables.py      # Tables 1-5 and Figures 3, 5, 6, 7 (all eight Table 4 configurations, including per-circuit Qwen union)
 python scripts/time_accounting.py supplement/timing_rq1_unique_branch.csv
 ```
 
 ## 3. Full workflow
 
-The main experiment snapshot is `research/parallel_evidence_5f36d5b903f9/` (see `release.json`). Batches are launched through the resource guard (`research/process_guard_v2/bounded_run.py`, systemd user units + cgroup v2):
+The main experiment snapshot is `research/workflow/`. Batches are launched through the resource guard (`research/resource_guard/bounded_run.py`, systemd user units + cgroup v2; default slice `consagent-research.slice`):
 
 ```bash
 # Environment for the model provider (JSON with base_url, model, api_key):
 export AGENT_CREDENTIALS=/path/to/credentials.json
 export AGENT_MODEL="<model-name>"
 
-python research/process_guard_v2/bounded_run.py --seconds 259200 --memory 8589934592 \
+python research/resource_guard/bounded_run.py --seconds 259200 --memory 8589934592 \
   --unit consagent-demo --receipt runs/demo-guard.json -- \
-  python research/parallel_evidence_5f36d5b903f9/batch50.py --mode portfolio \
+  python research/workflow/batch50.py --mode portfolio \
     --manifest data/sample-286.json --run runs/demo \
     --seconds 1800 --evidence-memory-gib 16 --model-memory-gib 4 --jobs 24 --memory-gib 800
 ```
 
 Layout expected by `batch50.py` / `run.py` / `counterexample_model.py`:
-- raw circuits at `research/github_circom_top200_v1/keyword_top200/strict-inputs/<case>.r1cs` (see `data/README.md`; adjust `RAW` in `batch50.py` if your data lives elsewhere);
-- release files under `research/<release>/`, with sibling modules `unique_context_v1`, `unique-compose-3CVor5ZV`, `sol_continuous_v1`, `smt_workspace_engine_v1`, `flash_full100_v1`, `nonunique_closure_v1`, `process_guard_v2`, `unique_followup`, `unique_only_pilot_20261201`, `unique_four`;
+- raw circuits at `research/dataset/circom/<case>.r1cs` (see `data/README.md`; adjust `RAW` in `batch50.py` if your data lives elsewhere);
+- workflow code under `research/workflow/` (or `research/workflow_ablation/`), with sibling modules `context_worker`, `proof_feedback`, `proof_worker`, `smt_engine`, `remote_transport`, `counterexample_checker`, `resource_guard`, `propagation`, `inference_rules`, `curve_extension`;
 - cvc5 and the Picus/Racket toolchain configured via `CVC5`, `RACKET_BIN`, `RACKET_USER_COLLECTS`, `PICUS_REPO` (defaults point inside `$CONSAGENT_ROOT`).
 
 ### Ablation configurations
@@ -48,7 +48,7 @@ Using the same `batch50.py` entry point:
 | Stage | Flag |
 |---|---|
 | Native propagation only | `--no-model --no-rules` |
-| + structural rules, no secondary propagation | `research/parallel_evidence_basictools_noadvance_20261203/batch50.py` (or `--no-model --model-driven`) |
+| + structural rules, no secondary propagation | `research/workflow_ablation/batch50.py` (or `--no-model --model-driven`) |
 | + secondary propagation (no model) | `--no-model` |
 | + model proof search (single/multi-round) | `--model-driven` (or default portfolio with model) |
 | Full workflow | no ablation flag |
@@ -65,7 +65,7 @@ The per-stage columns in `supplement/rq2_stages_286.csv` record the cumulative o
 
 ```bash
 python scripts/baselines/run_cex_all.py \
-  --release research/parallel_evidence_5f36d5b903f9 \
+  --release research/workflow \
   --cases cases.json --out runs/cex-demo --seconds 1800 --jobs 8 --memory-gib 8
 ```
 

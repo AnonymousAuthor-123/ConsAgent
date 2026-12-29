@@ -25,7 +25,7 @@ PATTERNS = [
     ("medium", "internal credential default", re.compile(r"runtime/(deepseek_)?credentials\.json")),
     ("medium", "user config path", re.compile(r"\.config/zk_[A-Za-z0-9_]+\.json")),
     ("medium", "email-like", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
-    ("medium", "zkconstraint unit name", re.compile(r"zkconstraint-[a-z0-9]+-[0-9T]+Z")),
+    ("medium", "consagent unit name", re.compile(r"consagent-[a-z0-9]+-[0-9T]+Z")),
     ("low", "linux home path", re.compile(r"/home/[A-Za-z0-9_.-]+/")),
 ]
 

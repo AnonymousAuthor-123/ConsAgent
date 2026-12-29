@@ -19,8 +19,8 @@ This repository contains:
   `review_worker.py`), coordinator (`portfolio.py`, `batch50.py`,
   `portfolio_remote.py`, `bounded_run.py`), inference modules and verifiers,
   prompt templates (`PROMPT.txt`, `INDEXED_PROMPT.txt`, `PARALLEL.md`), and the
-  main experiment release snapshot (`research/parallel_evidence_5f36d5b903f9/`)
-  plus the ablation variant (`research/parallel_evidence_basictools_noadvance_20261203/`);
+  main experiment release snapshot (`research/workflow/`)
+  plus the ablation variant (`research/workflow_ablation/`);
 - the [statistical supplement](supplement/) and [paper reproduction guide](docs/REPRODUCTION.md)
   for the dataset, verification performance, component contributions and generalizability experiments
 - scripts for independent evidence verification, table reconstruction, timing
@@ -72,16 +72,17 @@ for the mapping between paper sections and modules.
 
 ## Full workflow source (research/)
 
-- `research/parallel_evidence_5f36d5b903f9/`: main experiment release snapshot
-  (24 files + `release.json`), including the dual-branch portfolio coordinator
+- `research/workflow/`: main experiment release snapshot
+  (24 files), including the dual-branch portfolio coordinator
   and prompts.
-- `research/parallel_evidence_basictools_noadvance_20261203/`: ablation variant.
-- `research/unique_context_v1/`, `unique-compose-3CVor5ZV/`,
-  `sol_continuous_v1/`, `smt_workspace_engine_v1/kernel/`,
-  `flash_full100_v1/`, `nonunique_closure_v1/`, `unique_followup/`,
-  `unique_only_pilot_20261201/`, `unique_four/`, `process_guard_v2/`,
-  `unique_deepseek_v1/`: proof worker, constraint kernel, verifiers, resource
-  guard and LLM request helpers.
+- `research/workflow_ablation/`: ablation variant.
+- `research/context_worker/`, `research/proof_feedback/`,
+  `research/proof_worker/`, `research/smt_engine/kernel/`,
+  `research/remote_transport/`, `research/counterexample_checker/`,
+  `research/propagation/`, `research/inference_rules/`,
+  `research/curve_extension/`, `research/resource_guard/`,
+  `research/llm_runtime/`: proof worker, constraint kernel, verifiers,
+  resource guard and LLM request helpers.
 - Running the workflow requires Linux with systemd user units and cgroup v2
   (for `bounded_run.py`), Python 3.12+, cvc5 (used with `gb` and `split`
   configurations), a Picus/Racket toolchain for native checks, raw circuits
@@ -108,7 +109,7 @@ rows, and verifies `bundle.json` hash bindings.
 Run from the repository root with Python 3.10 or later. No API keys or solver installation are needed for the statistical checks.
 
 ```sh
-python3 scripts/make_tables_from_v23.py
+python3 scripts/check_paper_tables.py
 ```
 
 | Paper | Experiment | Public inputs |
@@ -120,7 +121,7 @@ python3 scripts/make_tables_from_v23.py
 | RQ3 (Section 5.3), Table 5 and Figure 7 | Generalization to five additional frontends | 622 circuits with four verifier outcomes each and row-count bins |
 
 The [reproduction guide](docs/REPRODUCTION.md) maps each calculation to its input files.
-See [timing](docs/TIMING.md) for the definition of elapsed time in Figure 6 ("time per selected run", earlier attempts excluded).
+See [timing](docs/TIMING.md) for the elapsed-time summary used in Figure 6.
 
 ## Evaluation catalog
 
@@ -175,16 +176,15 @@ review and responsible disclosure.
 
 ## License and third-party notices
 
-The project license is to be selected before publication. Third-party
-components (cvc5, Racket/Picus, ConsCS, CIVER, Lean, Python packages and
-circuit repositories) retain their own licenses; see
-`docs/RELEASE-CHECKLIST.md` and `docs/DATASETS.md`.
+ConsAgent is released under the Apache License, Version 2.0 (see `LICENSE`).
+Third-party components (cvc5, Picus, ConsCS, CIVER, Lean 4, mathlib, Racket,
+Python packages and circuit repositories) retain their own licenses; see
+`THIRD_PARTY.md` and `docs/DATASETS.md`.
 
-Sanitization note: relative to the internal frozen snapshot, only default
-path/credential strings were replaced (credential defaults point to
-`config/*.json`; `CONSAGENT_ROOT`, `CVC5`, `RACKET_BIN` and related paths are
-environment-configurable). `research/PUBLIC-PATH-PATCHES.json` lists each
-changed file with before/after SHA-256 and notes that `release.json` hashes
-refer to the pre-sanitization copies. Existing `src/` files follow the
-repository convention of stripped comments/docstrings; the full workflow files
-under `research/` preserve the archived experiment snapshot.
+Sanitization note: relative to the archived experiment copies, default
+path/credential strings were replaced so that credential defaults point to
+`config/*.json` and runtime paths (`CONSAGENT_ROOT`, `CVC5`, `RACKET_BIN`,
+`RACKET_USER_COLLECTS`, `PICUS_REPO`) are environment-configurable. Existing
+`src/` files follow the repository convention of stripped comments/docstrings;
+the full workflow files under `research/` preserve the archived experiment
+snapshot.

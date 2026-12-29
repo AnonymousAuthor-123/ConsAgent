@@ -11,12 +11,12 @@ import time
 from collections import Counter
 
 BASE = pathlib.Path(os.environ.get('CONSAGENT_ROOT', str(pathlib.Path(__file__).resolve().parents[2])))
-OLD = BASE / "research/external_baselines87_v1"
-PY = BASE / "venv/bin/python"
-GUARD = BASE / "research/github_circom_top200_v1/baseline_guard.py"
-MANIFEST = BASE / "research/frontend-six-instances-Wbrzp8/aligned-frame/six-hashes.jsonl"
+OLD = BASE / "tools/external_baselines"
+PY = pathlib.Path(sys.executable)
+GUARD = BASE / "research/resource_guard/bounded_run.py"
+MANIFEST = BASE / "data/frontend_six_hashes.jsonl"
 MANIFEST_SHA = "d31e486259a8481abd7f4c2ea98d2da9d327742643d79ad8185e7c403d55a3dd"
-CIVER = BASE / "research/civer-flat-pilot-eJRrFP5n/build/civer-flat"
+CIVER = BASE / "tools/civer-flat/build/civer-flat"
 CIVER_SHA = "10891c0f0f489edd10384a29ea5e62f2690d7d3c1723856bc88716dbafc5a6f0"
 RACKET = BASE / "tools/racket-root"
 GIB = 1024 ** 3
@@ -160,7 +160,7 @@ def launch(job, d):
     os.symlink(tmp_target, tmp_link)
     env, cmd = command(job["tool"], matrix, d)
     cwd = OLD / "ConsCS" if job["tool"] == "conscs" else (OLD / "Picus" if job["tool"] == "picus" else d)
-    unit = "zkconstraint-fesix-%s-%s-%s" % (RUN_TAG, job["sha256"][:12], job["tool"])
+    unit = "consagent-fesix-%s-%s-%s" % (RUN_TAG, job["sha256"][:12], job["tool"])
     subprocess.run(["systemctl", "--user", "reset-failed", unit + ".service"],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     argv = [str(PY), str(GUARD), "--seconds", str(WALL), "--memory", str(MEMORY),

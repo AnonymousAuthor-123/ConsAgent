@@ -1,35 +1,33 @@
-# 数据集说明
+# Datasets
 
-## 1. 规模
+## Composition
 
-| 数据集 | 数量 | 说明 |
+| Dataset | Count | Notes |
 |---|---:|---|
-| Circom | 1,110 | 主样本帧（95%/5% 抽样）；`strict-inputs/*.r1cs` |
-| arkworks | 19 | 多前端对比 |
-| gnark | 85 | 多前端对比 |
-| jsnark | 115 | 多前端对比 |
-| libsnark | 13 | 多前端对比 |
-| ZoKrates | 390 | 多前端对比（Circom 前端） |
-| **合计** | **1,732** | |
+| Circom | 1,110 | Main evaluation frame; 632 native entry points + 478 wrappers from 111 repositories |
+| arkworks | 19 | Additional frontend |
+| gnark | 85 | Additional frontend |
+| jsnark | 115 | Additional frontend |
+| libsnark | 13 | Additional frontend |
+| ZoKrates | 390 | Additional frontend |
+| **Total** | **1,732** | 622 distinct non-Circom R1CS instances |
 
-## 2. 样本口径
+Row-count distribution (Table 1 of the paper): Circom 363/258/256/87/88/58 (1,110), non-Circom 312/114/79/74/39/4 (622), total 675/372/335/161/127/62 (1,732) over the six ranges `[0,100]`, `(100,1,000]`, `(1,000,10,000]`, `(10,000,100,000]`, `(100,000,1,000,000]`, `>1,000,000`.
 
-- **1,110 帧**：Circom 主实验帧，`sample-268.json`（seed 20261202，用于模型对比/消融）与 `sample-286.json`（285 + k0012，frame 1110，95%/5%，用于 RQ2 逐步消融）都取自该帧。
-- **268 与 286 的差异**：交集 266；286 独有 20 例（k0018, k0020, k0025, k0034, k0083, k0128, k0332, k0357, k0487, k0774, k0806, k0894, k0910, k0930, k0938, k0988, k1030, k1118, k1150, k1263）；268 独有 2 例（k0385、k0483，均不在 286 口径）。
-- 样本 JSON 含 `sample` 列表与 `input_sha256`（每个原始 `.r1cs` 的 SHA-256），用于完整性校验与证据绑定。
+## Evaluation samples
 
-## 3. 发布形式（建议）
+- `data/sample-1110.json`: the 1,110-circuit Circom frame (`sample` and `input_sha256`).
+- `data/sample-286.json`: the shared 286-circuit subset for RQ2 and the model comparison (`285 + k0012`, 95%/5%, zero-input circuits retained).
+- `data/sample-268.json`: an earlier 268-circuit model cohort retained for reference; it overlaps 266 circuits with `sample-286` and differs by 20 circuits (`sample-286` only) and 2 circuits (`sample-268` only: `k0385`, `k0483`).
 
-1. 公开各数据集的**索引、来源（上游仓库 + commit）、许可信息、`input_sha256`**；
-2. 对许可允许再分发的电路提供下载包，否则提供**构建/获取脚本**（固定编译器与依赖版本，例如 Circom 编译器版本、circomlib 等依赖清单）；
-3. 对每个前端数据集提供转换/编译驱动脚本与版本锁定；
-4. 提供完整性校验脚本：重新编译后逐项比对 `input_sha256`；
-5. 前端六工具基线（995×3 口径）的 harness 与驱动脚本随数据集一起发布（当前内部见 `outputs/frontend_six_runner.py`）。
+## Obtaining the raw circuits
 
-## 4. 待办
+Raw third-party circuit binaries are not redistributed. To rebuild or obtain them:
 
-- [ ] 逐仓库许可证核查（GitHub 上游电路、`deps/`、`node_modules/`、Rust crate）
-- [ ] 原始电路获取/构建说明与脚本
-- [ ] 第三方声明（NOTICE）
-- [ ] 数据集独立发布地址
-- [ ] 符号表文件（`k0003.sym.gz` 等，用于 curve-extension 证书复核）随数据集或补充材料发布
+1. Collect sources from the pinned upstream repositories/commits (the paper describes the selection procedure in Section 4.2).
+2. Compile native entry points and instantiate wrappers with the official Circom 2.2.3 compiler (`circom --r1cs --sym --O0`) and matching dependency versions.
+3. For the five additional frontends, compile R1CS instances with the respective toolchains; wrapper parameters must use concrete arguments from the same source file.
+4. Verify each compiled `.r1cs` SHA-256 against the manifests in `data/`.
+5. Check each upstream repository license before redistributing any circuit file; otherwise keep only build instructions and hashes.
+
+Symbol maps for curve-extension certificates (`k0003.sym.gz`, `k0197.sym.gz`, `k0211.sym.gz`, `k0556.sym.gz`) are listed in `research/curve_extension/bindings.json` and included in that directory.

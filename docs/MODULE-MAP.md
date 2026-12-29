@@ -1,24 +1,25 @@
-# 模块与论文对应关系
+# Module and Paper Map
 
-> 路径均相对于本公开仓库根目录（`research/` 目录保持实验快照布局）。
+All paths are relative to the repository root.
 
-| 论文位置 / 功能 | 模块 | 仓库路径 |
+| Paper section / function | Module | Path |
 |---|---|---|
-| §2 原始约束与线号 | R1CS 读取与索引 | `research/unique_deepseek_v1/indexed_r1cs.py`、`research/nonunique_closure_v1/canonical_r1cs.py`、`independent_r1cs.py` |
-| §3.1 原生传播 | Native UCP | `research/unique_followup/propagate.py`、`research/unique_only_pilot_20261201/native_pass.py` |
-| §3.1 五条 IR | IR1 行组合 / IR4 幂链 | `research/unique_only_pilot_20261201/algebra.py` |
-| §3.1 | IR2 有界分解 | `research/unique_only_pilot_20261201/radix.py`、`research/unique_deepseek_v1/bounded_split.py` |
-| §3.1 | IR3 规范表示 | `research/unique_deepseek_v1/canonical_pack.py` |
-| §3.1 | IR5 符号与幅值 | `research/unique_followup/propagate.py` |
-| §3.1 复核 | 步骤与证书复核 | `research/unique_followup/check_steps.py`、`research/unique_context_v1/row_certificate.py`、`research/unique_only_pilot_20261201/replay.py` |
-| §3.2 证明状态与局部查询 | Proof Agent、状态维护 | `research/unique_deepseek_v1/run.py`、`worker.py`、`indexed_worker.py`、`model_feedback.py` |
-| §3.2 局部 SMT | cvc5 双查 | `research/unique_deepseek_v1/slice_proof.py` |
-| §3.2 全电路检查 | Evidence / full check | `research/unique_deepseek_v1/full_decision.py`、`evidence_lane.py`、`review_worker.py` |
-| §3.3 完整赋值对核验 | Counterexample Checker | `research/nonunique_closure_v1/checker.py`（+ `canonical_r1cs.py`、`independent_r1cs.py`） |
-| §3.3 反例搜索 | Witness Agent | `research/unique_deepseek_v1/counterexample_model.py`、`counterexample.py` |
-| §3.4 分支汇总与判定 | Coordinator | `research/unique_deepseek_v1/portfolio.py`、`batch50.py`、`portfolio_remote.py` |
-| 运行边界 | 资源 guard | `research/process_guard_v2/bounded_run.py` |
-| LLM 传输与限流 | 模型接口 | `research/unique_deepseek_v1/sol_transport.py`、`request_fit.py`、`qwen_clock.py`、`tpm_bucket.py` |
-| 提示词 | Proof / Witness Agent | `research/parallel_evidence_5f36d5b903f9/PROMPT.txt`、`research/parallel_evidence_5f36d5b903f9/INDEXED_PROMPT.txt` |
-| §3.3–3.4 形式化 | Lean 工程 | `lean/`（`Soundness.lean`、`Trace.lean`、`Composition.lean`、`verify.py` 等） |
-| 统计复核 | 统计脚本 | `outputs/issta-method/issta/supplement/summarize.py` |
+| Section 2: raw constraints and wire indices | R1CS readers | `research/workflow/indexed_r1cs.py`, `research/counterexample_checker/canonical_r1cs.py`, `independent_r1cs.py` |
+| Section 3.1: native propagation | Native UCP | `research/workflow/bounded_split.py`, `research/propagation/propagate.py`, `research/inference_rules/native_pass.py` |
+| Section 3.1: five rules, IR1/IR4 | Row combinations, power chains | `research/inference_rules/algebra.py` |
+| Section 3.1: IR2 | Bounded decompositions | `research/inference_rules/radix.py`, `research/workflow/bounded_split.py` |
+| Section 3.1: IR3 | Canonical representation | `research/workflow/canonical_pack.py` |
+| Section 3.1: IR5 | Signed magnitude | `research/propagation/propagate.py` |
+| Section 3.1: replay | Step and row certificate verification | `research/propagation/check_steps.py`, `research/context_worker/row_certificate.py`, `research/inference_rules/replay.py` |
+| Section 3.2: proof state and local queries | Proof Agent, worker, feedback | `research/workflow/run.py`, `worker.py`, `indexed_worker.py`, `model_feedback.py`, `slice_proof.py` |
+| Section 3.2: full-circuit check | Evidence lane / full decision | `research/workflow/full_decision.py`, `evidence_lane.py`, `review_worker.py` |
+| Section 3.3: assignment-pair checking | Counterexample checker | `research/counterexample_checker/checker.py` (`canonical_r1cs.py`, `independent_r1cs.py`) |
+| Section 3.3: counterexample search | Witness Agent | `research/workflow/counterexample_model.py`, `counterexample.py` |
+| Section 3.4: aggregation and verdicts | Coordinator | `research/workflow/portfolio.py`, `batch50.py`, `portfolio_remote.py` |
+| Resource boundary | Guard | `research/resource_guard/bounded_run.py` |
+| LLM transport and request control | Model interface | `research/workflow/sol_transport.py`, `research/llm_runtime/request_fit.py`, `qwen_clock.py`, `tpm_bucket.py` |
+| Prompts | Proof / Witness Agent | `research/workflow/PROMPT.txt`, `INDEXED_PROMPT.txt`, `PARALLEL.md` |
+| Section 3.3-3.4: formalization | Lean 4 project | `lean/` (`Soundness.lean`, `Trace.lean`, `Composition.lean`, `verify.py`, ...) |
+| Statistical checks | Derived tables | `supplement/summarize.py`, `scripts/check_paper_tables.py` |
+
+Supporting workflow modules: `research/context_worker/` (row certificate worker), `research/proof_feedback/` (feedback adapter), `research/proof_worker/` (persistent proof worker), `research/smt_engine/kernel/` (constraint kernel and native runner), `research/remote_transport/` (worker transport), `research/curve_extension/` (curve-extension certificates and symbol bindings). `research/workflow/` is the main experiment snapshot; `research/workflow_ablation/` is the ablation variant.

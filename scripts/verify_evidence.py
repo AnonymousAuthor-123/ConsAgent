@@ -23,8 +23,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 LIB = ROOT / "research"
-NV_DIR = LIB / "nonunique_closure_v1"
-UNIQUE_DIR = LIB / "unique_context_v1"
+NV_DIR = LIB / "counterexample_checker"
+UNIQUE_DIR = LIB / "context_worker"
 
 
 def sha256_file(path: Path) -> str:

@@ -14,8 +14,8 @@ import uuid
 
 ROOT = pathlib.Path(os.environ.get('CONSAGENT_ROOT', str(pathlib.Path(__file__).resolve().parents[2])))
 PY = ROOT / 'venv/bin/python'
-GUARD = ROOT / 'research/process_guard_v2/bounded_run.py'
-RAW = ROOT / 'research/github_circom_top200_v1/keyword_top200/strict-inputs'
+GUARD = ROOT / 'research/resource_guard/bounded_run.py'
+RAW = ROOT / 'research/dataset/circom'
 
 
 def save(path, value):
@@ -61,7 +61,7 @@ def main():
         save(entry_path, entry)
         deadline = time.monotonic() + args.seconds
         refund = int(os.environ.get('AGENT_REFUND_CAP', '0')) if os.environ.get('AGENT_REFUND_429') == '1' else 0
-        unit = 'zkconstraint-cex-' + stamp + '-' + case
+        unit = 'consagent-cex-' + stamp + '-' + case
         command = [str(PY), str(GUARD), '--seconds', str(args.seconds + 10 + refund),
                    '--memory', str(args.memory_gib * 1024**3), '--unit', unit,
                    '--receipt', str(folder / 'containment.json'), '--',

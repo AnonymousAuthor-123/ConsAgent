@@ -32,4 +32,4 @@ Raw circuits are not redistributed in this repository. To rebuild or obtain them
 
 ## Symbol files for curve-extension certificates
 
-`research/unique_four/bindings.json` lists four symbol maps (`k0003.sym.gz`, `k0197.sym.gz`, `k0211.sym.gz`, `k0556.sym.gz`) required only when replaying curve-extension row certificates. They are included under `research/unique_four/`.
+`research/curve_extension/bindings.json` lists four symbol maps (`k0003.sym.gz`, `k0197.sym.gz`, `k0211.sym.gz`, `k0556.sym.gz`) required only when replaying curve-extension row certificates. They are included under `research/curve_extension/`.
