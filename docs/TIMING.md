@@ -1,27 +1,17 @@
-# 时间统计口径与数据
+# Verification efficiency (Section 5.1.3, Figure 6)
 
-## 实验预算与记录方式
+At threshold t, count each circuit once per verifier if it has a UNI or NON verdict with elapsed time at most t seconds. Both panels use the same 1,110 Circom circuits as Table 2. The first panel shows 30 seconds and the second extends to 1,800 seconds.
 
-- 主作业每个 case 的名义预算为 **1,800 秒**（例如 `batch50.py --seconds 1800`）；回退/重试和内存扩容 case 另计（见 RQ1/RQ2/RQ3 设置说明）。
-- 每条结果记录中的 `wall_seconds` 是该 case 从进入到结束的墙钟时间（`run.py`/`portfolio.py` 写入 `result.json`；单分支 `counterexample_model.py` 使用 `finished_monotonic` 与启动时间，并写入 `turns`/`usage`）。
-- 未决结果（`TIMEOUT`、资源失败、其他错误）**保留在评估分母中**；重试与已记录运行合并统计。覆盖率是固定样本上取得任一判定（UNIQUE / NONUNIQUE_VERIFIED）的比例。
-- 时间不按 CPU 核数或并发归一化；不同配置（包括模型、回退、并发与重试）的比较是“该配置下达到的覆盖率”，不是等成本性能比较。
-- 429 限流处理：后期实验加入了按 case 的 429 等待退款（`qwen_clock.py`），`wall_seconds` 仍为真实墙钟时间；`SKEW`/退款只影响有效预算，不改变已记录的墙钟统计。
+Run `python3 scripts/make_tables_from_v23.py` from the repository root. The script checks each circuit, verifier and verdict against the Table 2 records and compares the six cumulative series with [the plotted checkpoints](../supplement/figure6.csv).
 
-## 本仓库提供的数据与脚本
+[Elapsed times](../supplement/elapsed.csv) contain one row per circuit and verifier. Blank seconds indicate an unresolved case. Sort the nonblank times for each verifier to reconstruct the full step curve. SC abbreviates ScaleCirc.
 
-- `supplement/timing_rq1_unique_branch.csv`：RQ1 中 679 个 `UNIQUE` 工作流结果的 `wall_seconds`（来自 unique 分支 `result.json`，字段：`case,status,stop_reason,wall_seconds`；case 为去标识 ID）。
-- `scripts/time_accounting.py`：读取上述 CSV 或任意包含 `wall_seconds`（或 `seconds`）的结果 JSON 目录，输出按 `status/stop_reason` 分组的 n、中位数、p90、最大值：
+## Interpreting the clock
 
-```bash
-python scripts/time_accounting.py supplement/timing_rq1_unique_branch.csv
-# 或对归档结果目录：
-python scripts/time_accounting.py <results_dir>
-```
+The nominal budget was 1,800 seconds per circuit. Records span multiple batches and configurations, including retries and reruns with higher memory limits. Where several attempts exist, coverage includes a resolved verdict from any attempt. The plotted time is the wall time of the attempt supplying that verdict. It excludes time spent on other attempts. The curves measure coverage by elapsed time under this convention. They do not measure total compute or normalize for concurrency, CPU count or API cost.
 
-- 去标识补充表 `supplement/v23/circom_diag.csv` 与 `witness_trace.csv` 保留了 `wall_s`/`wall_median` 列，但公开的去标识版本将其置为 `NA`（与 `supplement/v23/README.md` 的说明一致）。逐 case 的完整时间字段保存在运行结果 JSON 中；如论文报告基于这些字段的时间图，可按上面的字段定义从归档结果复算，或使用本仓库脚本处理补充发布的记录 JSON。
+Some later model experiments credit HTTP 429 waiting time back to the effective budget. This changes the stopping rule while recorded wall time still includes the wait. A separate replay of evidence is timed independently.
 
-## 与其他指标的区别
+## Additional diagnostic
 
-- `usage`/token 统计是模型账单口径，不是求解时间；
-- 证据生成时间与核验时间不同：`verify_evidence.py` 的校验不调用求解器或模型，其耗时不属于原实验时间。
+`python3 scripts/time_accounting.py supplement/timing_rq1_unique_branch.csv` summarizes the 679 proof-branch records by status and stop reason. This subset omits NON outcomes and baseline timings. Use `elapsed.csv` for Figure 6. The archival v23 tables retain NA for unavailable run metadata.

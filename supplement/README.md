@@ -6,4 +6,4 @@ The Circom file is a frequency table. Each row represents count circuits with id
 
 The other files contain published aggregates. They support recalculating rates, totals, and differences, but cannot recover per-instance overlap across models. Frontend and size tables partition the same 622 cases. Do not pool them. The 286 Circom instances are already included in the 1,110.
 
-This package supports arithmetic checks. It contains no circuit identifiers, raw witnesses, solver traces, or model logs. It cannot rerun the verification experiments.
+The [paper guide](../docs/REPRODUCTION.md) describes the de-identified per-circuit records, Figure 6 timings and Table 4 aggregate-only Qwen rows. Raw witnesses and model logs are excluded.

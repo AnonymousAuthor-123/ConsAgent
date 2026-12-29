@@ -21,11 +21,8 @@ This repository contains:
   prompt templates (`PROMPT.txt`, `INDEXED_PROMPT.txt`, `PARALLEL.md`), and the
   main experiment release snapshot (`research/parallel_evidence_5f36d5b903f9/`)
   plus the ablation variant (`research/parallel_evidence_basictools_noadvance_20261203/`);
-- the de-identified statistical supplement (`supplement/`) sufficient to
-  recompute Tables 1-4 and the coverage-by-size figures (Figure 3 / Figure 6),
-  extended per-circuit de-identified tables (`supplement/v23/`), the RQ2 stage
-  table (`supplement/rq2_stages_286.csv`) and timing records
-  (`supplement/timing_rq1_unique_branch.csv`);
+- the [statistical supplement](supplement/) and [paper reproduction guide](docs/REPRODUCTION.md)
+  for the dataset, verification performance, component contributions and generalizability experiments
 - scripts for independent evidence verification, table reconstruction, timing
   summaries, baseline adapters and release hygiene (`scripts/`);
 - frozen sample manifests with SHA-256 hashes (`data/`) and documentation
@@ -106,24 +103,24 @@ and proof-step verifier. The `nv` command checks a supplied assignment pair with
 two independent binary readers and exact modular arithmetic on all original
 rows, and verifies `bundle.json` hash bindings.
 
-## Reproducing the reported tables
+## Checking the paper
 
-~~~sh
-(cd supplement && python3 summarize.py)   # Tables 1-4 and the size-coverage tables
-python3 scripts/make_tables_from_v23.py   # per-circuit supplement: Tables 1-4 (+ Table 2 overlaps)
-python3 scripts/time_accounting.py supplement/timing_rq1_unique_branch.csv
-~~~
+Run from the repository root with Python 3.10 or later. No API keys or solver installation are needed for the statistical checks.
 
-- `supplement/summarize.py` reads the frequency tables `circom.csv`,
-  `models.csv`, `frontends.csv`, `sizes.csv` and recomputes Tables 1-4 and the
-  coverage-by-size table for the 622 external circuits (Figure 6, "Coverage by
-  size for external circuits"; Figure 3 in earlier drafts).
-- `scripts/make_tables_from_v23.py` recomputes the same numbers from the
-  de-identified per-circuit tables in `supplement/v23/` and additionally reports
-  the per-stage overlap columns of Table 2.
-- Timing fields and accounting are described in `docs/TIMING.md`; the CSV
-  contains the wall-clock times of the 679 UNIQUE workflow results.
-- Samples and RQ setup are documented in `docs/REPRODUCTION.md`.
+```sh
+python3 scripts/make_tables_from_v23.py
+```
+
+| Paper | Experiment | Public inputs |
+|---|---|---|
+| Section 4, Table 1 | Size distribution of 1,732 circuits | Circom and non-Circom size bins |
+| RQ1, Table 2 and Figures 3, 5, 6 | Performance on 1,110 Circom circuits | Six verdicts per circuit and elapsed times for resolved cases |
+| RQ2, Table 3 | Component contributions on 286 circuits | Cumulative stages within each branch |
+| RQ3, Table 4 | Eight model configurations on the same 286 circuits | Six per-circuit series and two Qwen aggregates transcribed from Table 4 |
+| RQ3, Table 5 | Generalization to five additional frontends | 622 circuits with four verifier outcomes each |
+
+The [reproduction guide](docs/REPRODUCTION.md) maps each calculation to its input files.
+See [timing](docs/TIMING.md) for the definition of elapsed time in Figure 6.
 
 ## Evaluation catalog
 
@@ -145,8 +142,7 @@ To check an existing corpus arranged as FRONTEND/SHA256.r1cs, run
 `python3 datasets/check.py /path/to/corpus`. The script checks every file
 without uploading anything.
 
-The frozen sample manifests for the paper's evaluation frames are in `data/`
-(`sample-1110.json`, `sample-286.json`, `sample-268.json`).
+The paper uses [the full Circom set](data/sample-1110.json) and [its 286-circuit subset](data/sample-286.json).
 
 ## Lean 4
 
@@ -169,10 +165,8 @@ under the assumptions in Soundness.lean. They do not certify the executable.
 The anonymous repository contains the source code of ConsAgent (the complete
 workflow including the Proof Agent, Witness Agent, coordinator, inference and
 checking components, prompt templates, baseline adapters, and the Lean
-formalization), the de-identified statistical supplement sufficient to
-recompute Tables 1-4 and the coverage-by-size figures and to check timing
-records, dataset manifests with SHA-256 hashes, and evidence verification
-tools. The repository does not redistribute third-party circuit binaries;
+formalization), the statistical supplement, dataset manifests with SHA-256 hashes,
+and evidence verification tools. The repository does not redistribute third-party circuit binaries;
 acquisition/build instructions and SHA-256 manifests are provided instead.
 API credentials and raw model transcripts are not included; re-running the
 agents requires user-supplied credentials and is non-deterministic. Automated

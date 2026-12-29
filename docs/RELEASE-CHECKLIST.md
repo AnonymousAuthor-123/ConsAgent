@@ -58,5 +58,5 @@
 - 版本：`research/parallel_evidence_5f36d5b903f9/` 为 RQ1/RQ2 主实验快照（24 文件 + `release.json`）；`research/parallel_evidence_basictools_noadvance_20261203/` 为消融变体；其余模块取自同一时期的研究目录（与服务器快照哈希一致）。
 - 去敏补丁：公开副本仅替换了内部路径/凭据默认值（`research/PUBLIC-PATH-PATCHES.json` 记录修改前后的 SHA-256；原始 `release.json` 哈希对应修改前内部副本）。
 - 已加入：完整 agent/coordinator 代码与 prompts、Lean 工程、verifier CLI、基线适配脚本、官方统计补充 + v23 去标识逐电路补充、RQ2 阶段表、时间统计 CSV 与脚本、样本清单。
-- 已运行：`verify_evidence.py selftest`、真实 k0018 UNIQUE 证书与 k0048 NV bundle 复核、`supplement/summarize.py`、`scripts/make_tables_from_v23.py`（与论文表 1–4 一致）、`anonymize_scan.py`（high=0）、Python 全量语法编译。
+- 已运行：`verify_evidence.py selftest`、真实 k0018 UNIQUE 证书与 k0048 NV bundle 复核、`supplement/summarize.py`、`scripts/make_tables_from_v23.py`（旧版表号，当前复算说明见 docs/REPRODUCTION.md）、`anonymize_scan.py`（high=0）、Python 全量语法编译。
 - 仍需作者完成：选择 `LICENSE`；准备第三方工具（cvc5、Picus/Racket、ConsCS、CIVER）获取与版本说明；原始电路许可核查；图 6 若对应特定时间图，确认其字段口径与 `docs/TIMING.md` 一致。
